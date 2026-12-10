@@ -50,10 +50,28 @@ architecture rtl of display_unit is
   signal idx_reg : integer range 0 to 8 := 0;
 
   -- Pemecah digit dan scanner
-  signal d_hund, d_tens, d_ones : integer range 0 to 9 := 0;
+  signal res_q  : unsigned(7 downto 0) := (others => '0');  -- Register pipeline res_val
+  signal d_hund, d_tens, d_ones : integer range 0 to 9 := 0;  -- Register digit BCD
   signal scan_cnt : integer range 0 to SCAN_DIV - 1 := 0;
   signal digit_sel : unsigned(1 downto 0) := (others => '0');
   signal cur_digit : integer range 0 to 9 := 0;
+  signal cur_an    : std_logic_vector(3 downto 0);
+  signal an_r      : std_logic_vector(3 downto 0) := "1111";     -- Register keluaran an
+  signal seg_r     : std_logic_vector(6 downto 0) := "1111111";  -- Register keluaran seg
+
+  -- Tabel konversi biner 8 bit -> 3 digit BCD (ratus, puluh, satu), dihitung saat sintesis.
+  -- Menggantikan pembagi /100, /10, mod 10 kombinasional yang menjadi jalur kritis
+  -- di Cyclone II (LUT 4 masukan). Isi tabel = 12 bit: ratus(11:8) puluh(7:4) satu(3:0).
+  type bcd_rom_t is array (0 to 255) of unsigned(11 downto 0);
+  function make_bcd_rom return bcd_rom_t is
+    variable r : bcd_rom_t;
+  begin
+    for v in 0 to 255 loop
+      r(v) := to_unsigned(v / 100, 4) & to_unsigned((v / 10) mod 10, 4) & to_unsigned(v mod 10, 4);
+    end loop;
+    return r;
+  end function;
+  constant BCD_ROM : bcd_rom_t := make_bcd_rom;
 
   -- LED RX
   signal started   : std_logic := '0';
@@ -134,10 +152,21 @@ begin
     end if;
   end process;
 
-  -- 3. Pemecah digit nilai 0-255 (digit kiri dipakai untuk indeks)
-  d_hund <= to_integer(res_val) / 100;
-  d_tens <= (to_integer(res_val) / 10) mod 10;
-  d_ones <= to_integer(res_val) mod 10;
+  -- 3. Pemecah digit nilai 0-255 (digit kiri dipakai untuk indeks).
+  --    Dua tahap register: res_val -> res_q -> BCD_ROM -> d_*. Memutus jalur
+  --    result_mem -> pembagi -> seg yang tidak lolos 50 MHz di Cyclone II.
+  --    Latensi tampilan bertambah beberapa siklus (< 0,1 us), tidak terlihat mata.
+  p_bcd : process(clk)
+    variable b : unsigned(11 downto 0);
+  begin
+    if rising_edge(clk) then
+      res_q  <= res_val;
+      b      := BCD_ROM(to_integer(res_q));
+      d_hund <= to_integer(b(11 downto 8));
+      d_tens <= to_integer(b(7 downto 4));
+      d_ones <= to_integer(b(3 downto 0));
+    end if;
+  end process;
 
   -- 4. Scanner multiplexing ~1 kHz
   p_scan : process(clk)
@@ -156,13 +185,23 @@ begin
   p_mux : process(digit_sel, d_hund, d_tens, d_ones, idx_reg)
   begin
     case digit_sel is
-      when "00"   => an <= "1110"; cur_digit <= d_ones;   -- Kanan: satuan
-      when "01"   => an <= "1101"; cur_digit <= d_tens;
-      when "10"   => an <= "1011"; cur_digit <= d_hund;
-      when others => an <= "0111"; cur_digit <= idx_reg;  -- Kiri: indeks
+      when "00"   => cur_an <= "1110"; cur_digit <= d_ones;   -- Kanan: satuan
+      when "01"   => cur_an <= "1101"; cur_digit <= d_tens;
+      when "10"   => cur_an <= "1011"; cur_digit <= d_hund;
+      when others => cur_an <= "0111"; cur_digit <= idx_reg;  -- Kiri: indeks
     end case;
   end process;
-  seg <= seven_lut(cur_digit);
+
+  -- an dan seg diregister bersama agar selalu sejajar (1 siklus setelah digit_sel)
+  p_out : process(clk)
+  begin
+    if rising_edge(clk) then
+      an_r  <= cur_an;
+      seg_r <= seven_lut(cur_digit);
+    end if;
+  end process;
+  an  <= an_r;
+  seg <= seg_r;
 
   -- 6. LED RX: mati sebelum data, berkedip saat menerima, menyala tetap bila lengkap
   p_led : process(clk, rst_db)
