@@ -1,0 +1,4 @@
+# Project Quartus Kelompok 33 - Akselerator CNN, versi board DE1 (Cyclone II)
+# Buka pakai Quartus II 13.0sp1 Web Edition (Quartus Prime 14+ tidak mendukung Cyclone II).
+QUARTUS_VERSION = "13.0"
+PROJECT_REVISION = "cnn_accel_de1"

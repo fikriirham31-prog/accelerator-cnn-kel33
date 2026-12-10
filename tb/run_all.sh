@@ -11,11 +11,11 @@ GHDL="ghdl"; STD="--std=08"
 mkdir -p "$BUILD"; cd "$BUILD"; rm -f work-obj08.cf
 
 # Urutan kompilasi: modul tanpa ketergantungan dulu, top_module terakhir
-SRC="relu_sat mac_unit kernel_reg image_mem uart_rx addr_gen_conv fm_mem addr_gen_pool pool_unit result_mem display_unit fsm_global top_module"
+SRC="relu_sat mac_unit kernel_reg image_mem uart_rx addr_gen_conv fm_mem addr_gen_pool pool_unit result_mem display_unit fsm_global top_module de1_top"
 UNIT="kernel_reg mac_unit relu_sat pool_unit addr_gen_conv addr_gen_pool uart_rx fsm_global"
 
 for f in $SRC; do $GHDL -a $STD "$ROOT/src/$f.vhd" || { echo "KOMPILASI GAGAL: src/$f.vhd"; exit 1; }; done
-for f in $UNIT top_module; do $GHDL -a $STD "$ROOT/tb/tb_$f.vhd" || { echo "KOMPILASI GAGAL: tb/tb_$f.vhd"; exit 1; }; done
+for f in $UNIT top_module de1_top; do $GHDL -a $STD "$ROOT/tb/tb_$f.vhd" || { echo "KOMPILASI GAGAL: tb/tb_$f.vhd"; exit 1; }; done
 
 # Test vector dari golden model
 python3 "$ROOT/python/gen_tb_vectors.py" > /dev/null || { echo "gen_tb_vectors.py gagal"; exit 1; }
@@ -46,6 +46,8 @@ done
 if [ $QUICK = 0 ]; then
   echo "== Top level: tampilan 9 hasil (NEXT) + RESET lalu kasus kedua"
   jalan top_display_reset tb_top_module -gVDIR="$ROOT/tb/vectors" -gNAME=small11 -gNAME2=identity -gCHECK_ALL_DISP=true
+  echo "== Wrapper board DE1 (HEX0-3 statis, LEDG aktif tinggi, KEY0 RESET, KEY1 NEXT)"
+  jalan de1_top_example tb_de1_top -gVDIR="$ROOT/tb/vectors" -gNAME=example
 fi
 
 echo "== Ringkasan: $pass lulus, $fail gagal"

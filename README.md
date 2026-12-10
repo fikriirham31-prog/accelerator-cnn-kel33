@@ -18,6 +18,7 @@ src/       desain VHDL (satu file = satu entity = satu pemilik)
 tb/        testbench (tb_<modul>.vhd), mulai dari tb_template.vhd
 python/    golden_model.py (acuan hasil) dan send_uart.py (pengirim 73 byte)
 quartus/   file project Quartus (.qpf, .qsf), hanya diedit anggota C
+quartus_de1/ project board DE1 (Cyclone II, Quartus II 13.0sp1), lihat quartus_de1/README.md
 docs/      draft laporan, gambar, spreadsheet pembagian tugas
 ```
 
