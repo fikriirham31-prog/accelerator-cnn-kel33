@@ -69,6 +69,10 @@ Skeleton mengikuti tabel I/O Bab II dengan tiga penyesuaian yang perlu dicatat d
 2. `mac_cnt` dan `pool_cnt` adalah masukan `fsm_global` untuk penjadwalan siklus (dijelaskan di teks FSM, belum di Tabel 2.3).
 3. `kernel_reg` dan `image_mem` tidak punya masukan `clr_all` (sesuai Tabel 2.5 dan 2.6). Counter tulisnya dibersihkan oleh `rst`, yang berasal dari tombol RESET.
 
+## Simulasi
+
+Semua testbench (per modul dan top level vs golden model) bisa dijalankan sekaligus dengan `./tb/run_all.sh` (butuh GHDL dan Python + NumPy). Detail ada di [`tb/README.md`](tb/README.md).
+
 ## Status
 
-Seluruh file di `src/` masih skeleton (port saja). `top_module.vhd` sudah memuat port map lengkap sesuai kontrak. Skeleton belum dikompilasi di Quartus, jadi cek syntax saat pertama kali dibuka.
+Seluruh 13 modul di `src/` sudah terimplementasi dan lulus simulasi GHDL: testbench per modul untuk 23 kasus batas di sheet "Kasus Uji" dan simulasi top level end-to-end lewat UART yang cocok dengan `golden_model.py` pada 13 test vector. Belum dicek di Quartus.
