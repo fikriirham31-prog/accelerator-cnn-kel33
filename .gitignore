@@ -1,0 +1,7 @@
+sim_build/
+*.cf
+*.o
+*.ghw
+*.vcd
+python/out/
+__pycache__/
