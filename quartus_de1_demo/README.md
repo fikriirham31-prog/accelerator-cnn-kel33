@@ -52,10 +52,42 @@ Gambar bawaan = vektor uji `example`. Mau pakai gambar sendiri:
 Sumber lain:
 ```
 python python/make_demo_image.py --vektor tb/vectors/identity_in.txt          # salah satu vektor uji
-python python/make_demo_image.py --png foto.png --kernel "0,0,2,0,-1,0,2,-1,0" --skala 6
 ```
-`--png` butuh `pip install pillow`; gambar diubah ke grayscale 8x8, `--skala 6` bikin piksel 0..42
-biar hasilnya gak mentok 255 semua. Tips: piksel kecil (0..40) dan bobot kecil (-2..2) hasilnya paling variatif.
+
+### Pakai gambar PNG/JPG sendiri
+
+Contoh siap pakai ada di `demo/contoh/` (tanda plus, smiley, anak ayam), lengkap sama HEX yang diharapkan.
+
+1. Sekali aja: `pip install pillow`
+2. Taruh gambar lu di `demo/contoh/`, misal `demo/contoh/gambarku.png`.
+3. Cek dulu tanpa ngubah apa-apa (`--cek`), plus simpan pratinjau biar kelihatan jadi 8x8-nya kayak apa:
+   ```
+   python python/make_demo_image.py --png demo/contoh/gambarku.png --cek --pratinjau demo/contoh/gambarku_pratinjau.png
+   ```
+   Skrip nampilin gambar 8x8, konvolusi 6x6, ReLU, pooling 3x3, dan 9 angka HEX.
+   Buka file pratinjau-nya: gambar asli | 8x8 yang dikirim | ReLU 6x6 | hasil 3x3.
+4. Kalau hasilnya oke, jalanin lagi **tanpa** `--cek` biar `src/demo_image_pkg.vhd` dan `demo/hasil_diharapkan.txt` ditulis:
+   ```
+   python python/make_demo_image.py --png demo/contoh/gambarku.png
+   ```
+5. Compile + program: `compile_dan_program.bat` (langkah 2 dan 3 di bawah).
+6. Di board: tiap tekan KEY1, HEX3 = indeks 0..8, HEX2..0 harus sama dengan baris
+   `KEY1 Nx -> N nilai` di output skrip (juga ada di `demo/hasil_diharapkan.txt`, satu angka per baris, urut indeks 0..8).
+
+Opsi buat `--png` (semuanya opsional):
+
+| Opsi | Default | Fungsi |
+|---|---|---|
+| `--kernel="k0,...,k8"` | `0,-1,0,-1,4,-1,0,-1,0` (deteksi tepi) | 9 bobot -128..127, baris demi baris. Kalau diawali minus **wajib pakai `=`** |
+| `--skala N` | 6 | Bagi nilai piksel (0..255 jadi 0..42). Kecilin kalau hasil banyak 000, gedein kalau banyak 255 |
+| `--normal` | mati | Regangkan kontras (piksel tergelap 0, terang 255). Buat gambar pucat |
+| `--balik` | mati | Tukar terang/gelap. Buat gambar gelap di latar terang |
+| `--cek` | mati | Cuma hitung, gak nulis ke `src/` |
+| `--pratinjau F.png` | - | Simpan gambar perbandingan |
+
+Ingat: gambar diperkecil jadi 8x8, jadi detail kecil pasti hilang. Bagian transparan dianggap hitam.
+
+**Balik ke gambar bawaan** (`086 086 075 064 084 111 064 111 097`): `python python/make_demo_image.py` tanpa argumen, terus compile ulang.
 
 ## 2. Compile lewat command line
 
