@@ -8,9 +8,16 @@ Sumber gambar (pilih salah satu):
     python python/make_demo_image.py                         # dari demo/gambar_demo.txt (default)
     python python/make_demo_image.py --file gambar_saya.txt  # file teks format sama
     python python/make_demo_image.py --vektor tb/vectors/identity_in.txt   # 73 byte vektor uji
-    python python/make_demo_image.py --png foto.png --kernel "0,0,2,0,-1,0,2,-1,0"
-        (--png butuh Pillow: pip install pillow. Gambar diubah ke grayscale 8x8;
-         --skala membagi nilai piksel, default 1, misal --skala 6 -> 0..42)
+    python python/make_demo_image.py --png demo/contoh/tanda_plus.png  # gambar PNG/JPG apa saja
+        Kalau kernel diawali minus, tulis pakai "=": --kernel="-1,-1,-1,-1,8,-1,-1,-1,-1"
+        (--png butuh Pillow: pip install pillow. Gambar diubah ke grayscale 8x8,
+         bagian transparan dianggap hitam. Default untuk --png:
+         --kernel "0,-1,0,-1,4,-1,0,-1,0" (deteksi tepi) dan --skala 6 (piksel 0..42).
+         --normal meregangkan kontras (min-max ke 0..255), bagus untuk gambar pucat.
+         --balik membalik terang/gelap, cocok untuk gambar hitam di latar putih.)
+    Tambah --cek untuk cuma menghitung tanpa mengubah src/ (gambar bawaan aman).
+    Tambah --pratinjau hasil.png untuk menyimpan gambar asli | 8x8 | ReLU | hasil 3x3.
+    Balik ke gambar bawaan: jalankan lagi tanpa argumen.
 
 Tidak butuh numpy. Hitungannya sama persis dengan python/golden_model.py
 (konvolusi 3x3 valid -> ReLU + saturasi 0..255 -> max pooling 2x2).
@@ -70,13 +77,27 @@ def baca_vektor(path):
     return ker, img
 
 
-def baca_png(path, skala):
+def baca_png(path, skala, balik, normal):
     try:
         from PIL import Image
     except ImportError:
         sys.exit("--png butuh Pillow: pip install pillow")
-    im = Image.open(path).convert("L").resize((8, 8))
-    px = list(im.getdata())
+    im = Image.open(path)
+    if im.mode in ("RGBA", "LA", "P"):
+        # Bagian transparan jadi hitam (0), bukan warna acak dari kanal RGB
+        im = im.convert("RGBA")
+        latar = Image.new("RGBA", im.size, (0, 0, 0, 255))
+        im = Image.alpha_composite(latar, im)
+    # BOX = rata-rata tiap blok, jadi gambar 64x64 dengan kotak 8x8 jadi pas
+    im = im.convert("L").resize((8, 8), Image.BOX)
+    px = [im.getpixel((c, r)) for r in range(8) for c in range(8)]
+    if normal:
+        # Regangkan kontras: piksel tergelap jadi 0, paling terang jadi 255
+        lo, hi = min(px), max(px)
+        if hi > lo:
+            px = [(v - lo) * 255 // (hi - lo) for v in px]
+    if balik:
+        px = [255 - v for v in px]
     return [[px[8 * r + c] // skala for c in range(8)] for r in range(8)]
 
 
@@ -95,14 +116,79 @@ def cek(ker, img):
                 sys.exit(f"Piksel {v} di luar 0..255")
 
 
-def hitung(ker, img):
-    """Golden model murni Python: hasil 9 nilai max pooling (urutan baris)."""
-    fm = [[max(0, min(255, sum(img[r + i][c + j] * ker[i][j]
-                                for i in range(3) for j in range(3))))
-           for c in range(6)] for r in range(6)]
+def konvolusi(ker, img):
+    """Konvolusi 3x3 valid (tanpa padding) -> 6x6, nilai mentah bertanda."""
+    return [[sum(img[r + i][c + j] * ker[i][j] for i in range(3) for j in range(3))
+             for c in range(6)] for r in range(6)]
+
+
+def relu(conv):
+    """ReLU + saturasi 0..255 (sama seperti relu_sat.vhd)."""
+    return [[max(0, min(255, v)) for v in r] for r in conv]
+
+
+def pooling(fm):
+    """Max pooling 2x2 stride 2 -> 9 nilai (urutan baris)."""
     return [max(fm[2 * p][2 * q], fm[2 * p][2 * q + 1],
                 fm[2 * p + 1][2 * q], fm[2 * p + 1][2 * q + 1])
             for p in range(3) for q in range(3)]
+
+
+def hitung(ker, img):
+    """Golden model murni Python: hasil 9 nilai max pooling (urutan baris)."""
+    return pooling(relu(konvolusi(ker, img)))
+
+
+def cetak_matriks(judul, m, lebar):
+    print(judul)
+    for r in m:
+        print("  " + " ".join(f"{v:{lebar}d}" for v in r))
+
+
+def simpan_pratinjau(path, png, img, fm, res):
+    """Simpan gambar perbandingan: asli | 8x8 ke FPGA | ReLU 6x6 | hasil 3x3."""
+    from PIL import Image, ImageDraw
+    T, P = 240, 16
+    def kotak(m):
+        n = len(m)
+        mx = max(max(r) for r in m) or 1
+        im = Image.new("L", (n, n))
+        im.putdata([v * 255 // mx for r in m for v in r])
+        im = im.resize((T, T), Image.NEAREST).convert("RGB")
+        d = ImageDraw.Draw(im)
+        sel = T // n
+        for r in range(n):
+            for c in range(n):
+                v = m[r][c]
+                warna = (0, 0, 0) if v * 255 // mx > 128 else (255, 255, 255)
+                d.text((c * sel + 3, r * sel + 2), str(v), fill=warna)
+        return im
+    panel = []
+    if png:
+        a = Image.open(png).convert("RGBA")
+        a = Image.alpha_composite(Image.new("RGBA", a.size, (0, 0, 0, 255)), a).convert("RGB")
+        a.thumbnail((T, T))
+        bg = Image.new("RGB", (T, T), (60, 60, 60))
+        bg.paste(a, ((T - a.width) // 2, (T - a.height) // 2))
+        panel.append(("Gambar asli", bg))
+    panel += [("8x8 dikirim ke FPGA", kotak(img)), ("ReLU 6x6 (fm_mem)", kotak(fm)),
+              ("Hasil 3x3 = HEX 0..8", kotak([res[0:3], res[3:6], res[6:9]]))]
+    out = Image.new("RGB", (len(panel) * (T + P) + P, T + 2 * P + 14), (255, 255, 255))
+    d = ImageDraw.Draw(out)
+    for i, (judul, im) in enumerate(panel):
+        x = P + i * (T + P)
+        d.text((x, 6), judul, fill=(0, 0, 0))
+        out.paste(im, (x, P + 8))
+    out.save(path)
+
+
+def cetak_ascii(img):
+    """Pratinjau kasar 8x8 di terminal: gelap -> terang."""
+    tingkat = " .:-=+*#%@"
+    mx = max(max(r) for r in img) or 1
+    print("Pratinjau 8x8 (gelap ' ' .. terang '@'):")
+    for r in img:
+        print("  |" + "".join(tingkat[min(9, v * 10 // (mx + 1))] * 2 for v in r) + "|")
 
 
 def tulis_vhd(ker, img, res, sumber):
@@ -142,19 +228,25 @@ def main():
     ap.add_argument("--file", help="file teks KERNEL/GAMBAR (default demo/gambar_demo.txt)")
     ap.add_argument("--vektor", help="file 73 byte, misal tb/vectors/identity_in.txt")
     ap.add_argument("--png", help="gambar apa saja, diubah ke grayscale 8x8 (butuh Pillow)")
-    ap.add_argument("--kernel", help='9 bobot untuk --png, misal "0,0,2,0,-1,0,2,-1,0"')
-    ap.add_argument("--skala", type=int, default=1, help="pembagi piksel untuk --png (default 1)")
+    ap.add_argument("--kernel", default="0,-1,0,-1,4,-1,0,-1,0",
+                    help='9 bobot untuk --png (default deteksi tepi "0,-1,0,-1,4,-1,0,-1,0")')
+    ap.add_argument("--skala", type=int, default=6,
+                    help="pembagi piksel untuk --png (default 6 -> 0..42, 1 = 0..255 apa adanya)")
+    ap.add_argument("--normal", action="store_true", help="--png: regangkan kontras ke 0..255 dulu")
+    ap.add_argument("--balik", action="store_true", help="--png: balik terang/gelap")
+    ap.add_argument("--cek", action="store_true", help="cuma hitung dan tampilkan, tidak menulis file")
+    ap.add_argument("--pratinjau", metavar="FILE.png",
+                    help="simpan gambar perbandingan asli | 8x8 | ReLU 6x6 | hasil 3x3 (butuh Pillow)")
     a = ap.parse_args()
 
     if a.png:
-        if not a.kernel:
-            sys.exit("--png perlu --kernel \"k0,...,k8\"")
         k = angka(a.kernel)
         if len(k) != 9:
             sys.exit("--kernel harus 9 angka")
         ker = [k[0:3], k[3:6], k[6:9]]
-        img = baca_png(a.png, max(1, a.skala))
-        sumber = os.path.basename(a.png)
+        img = baca_png(a.png, max(1, a.skala), a.balik, a.normal)
+        opsi = [f"--skala {max(1, a.skala)}"] + (["--normal"] if a.normal else []) + (["--balik"] if a.balik else [])
+        sumber = os.path.basename(a.png) + " (" + ", ".join(opsi) + ")"
     elif a.vektor:
         ker, img = baca_vektor(a.vektor)
         sumber = os.path.basename(a.vektor)
@@ -163,22 +255,31 @@ def main():
         ker, img = baca_txt(path)
         sumber = os.path.relpath(path, ROOT).replace(os.sep, "/")
     cek(ker, img)
-    res = hitung(ker, img)
-    tulis_vhd(ker, img, res, sumber)
+    conv = konvolusi(ker, img)
+    fm = relu(conv)
+    res = pooling(fm)
 
-    os.makedirs(os.path.dirname(OUT_RES), exist_ok=True)
-    with open(OUT_RES, "w", encoding="utf-8", newline="\n") as f:
-        f.write("\n".join(str(v) for v in res) + "\n")
-
-    print("Kernel:")
-    for r in ker:
-        print("  " + " ".join(f"{v:4d}" for v in r))
-    print("Gambar 8x8:")
-    for r in img:
-        print("  " + " ".join(f"{v:3d}" for v in r))
+    print(f"Sumber: {sumber}")
+    cetak_matriks("Kernel 3x3:", ker, 4)
+    cetak_matriks("Gambar 8x8 (nilai piksel yang dikirim ke FPGA):", img, 3)
+    cetak_ascii(img)
+    cetak_matriks("Konvolusi 6x6 (sebelum ReLU):", conv, 5)
+    cetak_matriks("ReLU + saturasi 0..255 (isi fm_mem):", fm, 3)
+    cetak_matriks("Max pooling 2x2 -> 3x3 (isi result_mem):", [res[0:3], res[3:6], res[6:9]], 3)
     print("\nYang harus muncul di board (HEX3 = indeks, HEX2..0 = nilai):")
     for i, v in enumerate(res):
         print(f"  KEY1 {i}x  ->  {i} {v:03d}")
+
+    if a.pratinjau:
+        simpan_pratinjau(a.pratinjau, a.png, img, fm, res)
+        print(f"\nPratinjau disimpan: {a.pratinjau}")
+    if a.cek:
+        print("\n--cek: src/ dan demo/hasil_diharapkan.txt tidak diubah.")
+        return
+    tulis_vhd(ker, img, res, sumber)
+    os.makedirs(os.path.dirname(OUT_RES), exist_ok=True)
+    with open(OUT_RES, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(str(v) for v in res) + "\n")
     print(f"\nDitulis: {os.path.relpath(OUT_VHD, ROOT)} dan {os.path.relpath(OUT_RES, ROOT)}")
     print("Sekarang compile ulang: lihat quartus_de1_demo/README.md")
 

@@ -1,0 +1,56 @@
+Sumber: senyum.png (--skala 6)
+Kernel 3x3:
+     0   -1    0
+    -1    4   -1
+     0   -1    0
+Gambar 8x8 (nilai piksel yang dikirim ke FPGA):
+    0   0  18  29  29  18   0   0
+    0  31  42  42  42  42  31   0
+   18  42   0  42  42   0  42  18
+   29  42  42  42  42  42  42  29
+   29   0  42  42  42  42   0  29
+   18  42   0   0   0   0  42  18
+    0  31  42  42  42  42  31   0
+    0   0  18  29  29  18   0   0
+Pratinjau 8x8 (gelap ' ' .. terang '@'):
+  |    ==****==    |
+  |  ##@@@@@@@@##  |
+  |==@@  @@@@  @@==|
+  |**@@@@@@@@@@@@**|
+  |**  @@@@@@@@  **|
+  |==@@        @@==|
+  |  ##@@@@@@@@##  |
+  |    ==****==    |
+Konvolusi 6x6 (sebelum ReLU):
+     40    77    13    13    77    40
+     77  -168    42    42  -168    77
+     55    42     0     0    42    55
+   -155    84    42    42    84  -155
+    119  -126   -84   -84  -126   119
+     40    77    55    55    77    40
+ReLU + saturasi 0..255 (isi fm_mem):
+   40  77  13  13  77  40
+   77   0  42  42   0  77
+   55  42   0   0  42  55
+    0  84  42  42  84   0
+  119   0   0   0   0 119
+   40  77  55  55  77  40
+Max pooling 2x2 -> 3x3 (isi result_mem):
+   77  42  77
+   84  42  84
+  119  55 119
+
+Yang harus muncul di board (HEX3 = indeks, HEX2..0 = nilai):
+  KEY1 0x  ->  0 077
+  KEY1 1x  ->  1 042
+  KEY1 2x  ->  2 077
+  KEY1 3x  ->  3 084
+  KEY1 4x  ->  4 042
+  KEY1 5x  ->  5 084
+  KEY1 6x  ->  6 119
+  KEY1 7x  ->  7 055
+  KEY1 8x  ->  8 119
+
+Pratinjau disimpan: demo/contoh/senyum_pratinjau.png
+
+--cek: src/ dan demo/hasil_diharapkan.txt tidak diubah.
