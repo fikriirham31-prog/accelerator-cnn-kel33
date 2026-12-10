@@ -17,3 +17,19 @@ quartus/*.rpt
 quartus/*.summary
 quartus/*.smsg
 quartus/c5_pin_model_dump.txt
+# Quartus board DE1 (normal dan demo)
+quartus_de1*/db/
+quartus_de1*/incremental_db/
+quartus_de1*/output_files/
+quartus_de1*/simulation/
+quartus_de1*/greybox_tmp/
+quartus_de1*/*.qws
+quartus_de1*/*.bak
+quartus_de1*/*.rpt
+quartus_de1*/*.summary
+quartus_de1*/*.smsg
+quartus_de1*/*.done
+quartus_de1*/*.jdi
+quartus_de1*/*.pin
+quartus_de1*/*.sof
+quartus_de1*/*.pof
