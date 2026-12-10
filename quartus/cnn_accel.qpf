@@ -1,0 +1,3 @@
+# Project Quartus Kelompok 33 - Akselerator CNN
+QUARTUS_VERSION = "20.1"
+PROJECT_REVISION = "cnn_accel"

@@ -1,0 +1,3 @@
+# Clock board 50 MHz (periode 20 ns)
+create_clock -name clk_50mhz -period 20.000 [get_ports {clk_50mhz}]
+derive_clock_uncertainty

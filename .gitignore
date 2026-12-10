@@ -5,3 +5,15 @@ sim_build/
 *.vcd
 python/out/
 __pycache__/
+# Quartus
+quartus/db/
+quartus/incremental_db/
+quartus/output_files/
+quartus/simulation/
+quartus/*.qws
+quartus/*.bak
+quartus/greybox_tmp/
+quartus/*.rpt
+quartus/*.summary
+quartus/*.smsg
+quartus/c5_pin_model_dump.txt
