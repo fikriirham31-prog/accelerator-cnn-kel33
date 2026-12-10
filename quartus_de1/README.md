@@ -3,6 +3,8 @@
 Folder ini project Quartus khusus board **Altera/Terasic DE1** (chip **Cyclone II EP2C20F484C7**, clock 50 MHz).
 Project `quartus/` yang lama tetap dipakai buat RTL Viewer / gambar laporan, jangan dihapus.
 
+> **Gak punya kabel USB-RS232?** Pakai varian demo di [`../quartus_de1_demo/`](../quartus_de1_demo/README.md): gambar ditanam di FPGA, tanpa UART dari PC, compile + program lewat command line.
+
 | File | Isi |
 |---|---|
 | `cnn_accel_de1.qpf` | File project, ini yang dibuka |

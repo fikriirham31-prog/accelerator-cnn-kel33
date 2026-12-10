@@ -1,0 +1,29 @@
+# =============================================================================
+# Gambar demo yang ditanam di FPGA (dipakai src/de1_top_demo.vhd)
+# Edit angka di bawah, lalu jalankan:
+#     python python/make_demo_image.py
+# Skrip menulis ulang src/demo_image_pkg.vhd dan menampilkan HEX yang harus
+# muncul di board. Setelah itu compile ulang project quartus_de1_demo.
+#
+# Aturan:
+#   - Baris yang diawali # diabaikan. Pemisah boleh spasi atau koma.
+#   - KERNEL: 3 baris x 3 angka, bilangan bulat -128..127
+#   - GAMBAR: 8 baris x 8 angka, bilangan bulat 0..255
+#   - Tips: piksel kecil (0..40) dan bobot kecil (-2..2) bikin hasil
+#     bervariasi; kalau terlalu besar hasil banyak yang mentok 255.
+# Nilai bawaan = vektor uji "example" (hasil 086 086 075 064 084 111 064 111 097)
+# =============================================================================
+KERNEL
+ 0  0  2
+ 0 -1  0
+ 2 -1  0
+
+GAMBAR
+  3  31  26  17  17  35   3  28
+  8   3  21  40  30  31  29  32
+ 21   5  34  18  20  15   7  37
+ 32  26  16  33  22  18  18   9
+  3  22  36   2  35  33  11  25
+  6  31  28  14   2  39  18  36
+ 27  31  31   7  14  19  20   1
+ 22   6  30  28  37  30  15  39

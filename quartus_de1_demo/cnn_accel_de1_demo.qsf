@@ -1,0 +1,107 @@
+# =============================================================================
+# Project Quartus : cnn_accel_de1_demo (Kelompok 33, EL2002)
+# Varian DEMO     : tanpa kabel UART. Gambar tertanam di src/demo_image_pkg.vhd
+#                   (dibuat python/make_demo_image.py), dikirim loader internal.
+# Board           : Altera/Terasic DE1 (Cyclone II EP2C20F484C7)
+# Top-level       : de1_top_demo (isinya de1_top + top_module tanpa perubahan)
+# Tool            : Quartus II 13.0sp1 Web Edition (versi terakhir yang
+#                   mendukung Cyclone II)
+# Sumber pin      : DE1 User Manual v1.0.17 (Terasic), Tabel 4.2 (KEY),
+#                   4.3 (LEDR/LEDG), 4.4 (HEX), 4.5 (CLOCK_50), 4.9 (RS-232)
+# =============================================================================
+set_global_assignment -name FAMILY "Cyclone II"
+set_global_assignment -name DEVICE EP2C20F484C7
+set_global_assignment -name TOP_LEVEL_ENTITY de1_top_demo
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_global_assignment -name VHDL_INPUT_VERSION VHDL_1993
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS "AS INPUT TRI-STATED"
+
+# File desain (modul bawah dulu, wrapper terakhir)
+set_global_assignment -name VHDL_FILE ../src/uart_rx.vhd
+set_global_assignment -name VHDL_FILE ../src/kernel_reg.vhd
+set_global_assignment -name VHDL_FILE ../src/image_mem.vhd
+set_global_assignment -name VHDL_FILE ../src/addr_gen_conv.vhd
+set_global_assignment -name VHDL_FILE ../src/mac_unit.vhd
+set_global_assignment -name VHDL_FILE ../src/relu_sat.vhd
+set_global_assignment -name VHDL_FILE ../src/fm_mem.vhd
+set_global_assignment -name VHDL_FILE ../src/addr_gen_pool.vhd
+set_global_assignment -name VHDL_FILE ../src/pool_unit.vhd
+set_global_assignment -name VHDL_FILE ../src/result_mem.vhd
+set_global_assignment -name VHDL_FILE ../src/display_unit.vhd
+set_global_assignment -name VHDL_FILE ../src/fsm_global.vhd
+set_global_assignment -name VHDL_FILE ../src/top_module.vhd
+set_global_assignment -name VHDL_FILE ../src/de1_top.vhd
+set_global_assignment -name VHDL_FILE ../src/demo_image_pkg.vhd
+set_global_assignment -name VHDL_FILE ../src/de1_top_demo.vhd
+set_global_assignment -name SDC_FILE cnn_accel_de1_demo.sdc
+
+# ---------------- Clock 50 MHz ----------------
+set_location_assignment PIN_L1  -to CLOCK_50
+
+# ---------------- Push button (aktif rendah) ----------------
+# KEY0 = RESET, KEY1 = NEXT, KEY2/KEY3 tidak dipakai
+set_location_assignment PIN_R22 -to KEY[0]
+set_location_assignment PIN_R21 -to KEY[1]
+set_location_assignment PIN_T22 -to KEY[2]
+set_location_assignment PIN_T21 -to KEY[3]
+
+# ---------------- LED hijau (aktif tinggi) ----------------
+# LEDG0 = RX, LEDG1 = DONE
+set_location_assignment PIN_U22 -to LEDG[0]
+set_location_assignment PIN_U21 -to LEDG[1]
+set_location_assignment PIN_V22 -to LEDG[2]
+set_location_assignment PIN_V21 -to LEDG[3]
+set_location_assignment PIN_W22 -to LEDG[4]
+set_location_assignment PIN_W21 -to LEDG[5]
+set_location_assignment PIN_Y22 -to LEDG[6]
+set_location_assignment PIN_Y21 -to LEDG[7]
+
+# ---------------- LED merah (aktif tinggi) ----------------
+# LEDR0 = loader demo sedang mengirim, LEDR1 = loader selesai, sisanya mati
+set_location_assignment PIN_R20 -to LEDR[0]
+set_location_assignment PIN_R19 -to LEDR[1]
+set_location_assignment PIN_U19 -to LEDR[2]
+set_location_assignment PIN_Y19 -to LEDR[3]
+set_location_assignment PIN_T18 -to LEDR[4]
+set_location_assignment PIN_V19 -to LEDR[5]
+set_location_assignment PIN_Y18 -to LEDR[6]
+set_location_assignment PIN_U18 -to LEDR[7]
+set_location_assignment PIN_R18 -to LEDR[8]
+set_location_assignment PIN_R17 -to LEDR[9]
+
+# ---------------- Seven segment (aktif rendah, bit 0 = a ... bit 6 = g) ----------------
+# HEX0 = satuan (paling kanan), HEX1 = puluhan, HEX2 = ratusan, HEX3 = indeks (paling kiri)
+set_location_assignment PIN_J2  -to HEX0[0]
+set_location_assignment PIN_J1  -to HEX0[1]
+set_location_assignment PIN_H2  -to HEX0[2]
+set_location_assignment PIN_H1  -to HEX0[3]
+set_location_assignment PIN_F2  -to HEX0[4]
+set_location_assignment PIN_F1  -to HEX0[5]
+set_location_assignment PIN_E2  -to HEX0[6]
+set_location_assignment PIN_E1  -to HEX1[0]
+set_location_assignment PIN_H6  -to HEX1[1]
+set_location_assignment PIN_H5  -to HEX1[2]
+set_location_assignment PIN_H4  -to HEX1[3]
+set_location_assignment PIN_G3  -to HEX1[4]
+set_location_assignment PIN_D2  -to HEX1[5]
+set_location_assignment PIN_D1  -to HEX1[6]
+set_location_assignment PIN_G5  -to HEX2[0]
+set_location_assignment PIN_G6  -to HEX2[1]
+set_location_assignment PIN_C2  -to HEX2[2]
+set_location_assignment PIN_C1  -to HEX2[3]
+set_location_assignment PIN_E3  -to HEX2[4]
+set_location_assignment PIN_E4  -to HEX2[5]
+set_location_assignment PIN_D3  -to HEX2[6]
+set_location_assignment PIN_F4  -to HEX3[0]
+set_location_assignment PIN_D5  -to HEX3[1]
+set_location_assignment PIN_D6  -to HEX3[2]
+set_location_assignment PIN_J4  -to HEX3[3]
+set_location_assignment PIN_L8  -to HEX3[4]
+set_location_assignment PIN_F3  -to HEX3[5]
+set_location_assignment PIN_D4  -to HEX3[6]
+
+# ---------------- UART RS-232 (DB9) ----------------
+# Tidak dipakai di mode demo (UART_RXD diabaikan, UART_TXD idle 1), pin tetap
+# di-assign supaya sama dengan project quartus_de1.
+set_location_assignment PIN_F14 -to UART_RXD
+set_location_assignment PIN_G12 -to UART_TXD
