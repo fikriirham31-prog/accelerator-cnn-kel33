@@ -52,6 +52,12 @@ def kasus():
     rng = np.random.default_rng(7)
     ker = np.array([[-128, 127, -1], [0, 1, -128], [127, -2, 64]])
     k.append(("mixed", rng.integers(0, 256, (8, 8)), ker))
+    # 9. Kernel nol (Bab III top level kasus 3): semua hasil 0
+    rng = np.random.default_rng(5)
+    k.append(("kernel0", rng.integers(0, 256, (8, 8)), np.zeros((3, 3), int)))
+    # 10. Kernel semua -1 dengan piksel positif (Bab III top level kasus 5): ReLU -> semua 0
+    rng = np.random.default_rng(6)
+    k.append(("neg1", rng.integers(1, 256, (8, 8)), np.full((3, 3), -1)))
     return k
 
 
