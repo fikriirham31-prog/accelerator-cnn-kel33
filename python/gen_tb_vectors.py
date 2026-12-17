@@ -58,6 +58,19 @@ def kasus():
     # 10. Kernel semua -1 dengan piksel positif (Bab III top level kasus 5): ReLU -> semua 0
     rng = np.random.default_rng(6)
     k.append(("neg1", rng.integers(1, 256, (8, 8)), np.full((3, 3), -1)))
+    # 11. Gambar PNG anak ayam (demo/contoh/anak_ayam.png, --normal --balik --skala 4),
+    #     sudah diubah ke 8x8 oleh make_demo_image.py. Kernel Laplacian 8-tetangga.
+    #     Dipakai di board lewat UART: python python/de1_test.py --port COMx --case anak_ayam
+    img = np.array([[25, 25, 33, 63, 34, 25, 25, 25],
+                    [17, 18, 12, 18, 5, 15, 18, 17],
+                    [9, 11, 35, 22, 16, 4, 12, 10],
+                    [8, 7, 25, 28, 5, 7, 7, 12],
+                    [21, 7, 0, 0, 2, 9, 10, 20],
+                    [15, 12, 1, 1, 1, 3, 8, 16],
+                    [11, 16, 39, 25, 26, 35, 17, 11],
+                    [6, 18, 40, 32, 33, 40, 17, 6]])
+    ker = np.full((3, 3), -1); ker[1, 1] = 8
+    k.append(("anak_ayam", img, ker))
     return k
 
 
