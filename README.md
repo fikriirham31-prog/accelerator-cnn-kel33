@@ -62,6 +62,8 @@ python python/send_uart.py --port COM3    # kirim ke FPGA
 
 Bandingkan 9 angka di seven segment (indeks + nilai) dengan `python/out/expected.txt`. Hasil harus sama persis.
 
+Untuk board DE1 dan gambar sendiri (PNG/JPG), pakai `python/de1_test.py --image foto.jpg` (butuh `py -m pip install pillow pyserial`). Langkahnya ada di [`quartus_de1/README.md`](quartus_de1/README.md) bagian 6.
+
 ## Catatan kontrak yang perlu disinkronkan dengan Bab II
 
 Skeleton mengikuti tabel I/O Bab II dengan tiga penyesuaian yang perlu dicatat di laporan:

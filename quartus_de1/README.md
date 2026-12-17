@@ -151,3 +151,38 @@ Catatan:
 - Kalau gak ada respon sama sekali: cek nomor COM, kabel (null-modem), switch RUN, dan program ulang `.sof`.
 - Vektor lain yang tersedia: `identity`, `mixed`, `seed1`, `seed2`, `seed3`, `max_pos`, `max_neg`, dll (lihat `tb/vectors/`).
   Sebelum ganti vektor, tekan **KEY0 (RESET)** dulu.
+
+## 6. Coba gambar baru sendiri (PNG/JPG)
+
+Selain vektor di `tb/vectors/`, kamu bisa kirim gambar apa saja (foto HP, gambar dari internet).
+Script mengubahnya jadi grayscale, memperkecil ke 8x8, membagi tiap piksel dengan `--skala`
+(default 6, jadi nilainya 0..42 supaya hasil tidak mentok 255), lalu mengirim 73 byte
+(9 kernel + 64 piksel). Hasil yang harus muncul di HEX dihitung dengan golden model yang sama
+(konvolusi 3x3 -> ReLU + saturasi -> max pooling 2x2).
+
+Langkah di Windows PowerShell, dari folder repo:
+
+```
+py -m pip install pillow pyserial
+py python/de1_test.py --image C:\Users\kamu\Pictures\foto.jpg --dry-run    # cek dulu, belum kirim
+py python/de1_test.py --list                                                # cari nomor COM
+py python/de1_test.py --port COM5 --image C:\Users\kamu\Pictures\foto.jpg   # kirim ke board
+```
+
+Tips:
+- Tekan **KEY0 (RESET)** di board sebelum kirim gambar baru.
+- Path ada spasi? Pakai tanda kutip: `--image "C:\Users\kamu\Pictures\foto saya.jpg"`.
+- Ganti kernel (9 angka, baris demi baris, -128..127). Kalau diawali minus, pakai `=` dan tanda kutip:
+  `--kernel="-1,-1,-1,-1,8,-1,-1,-1,-1"`. Default `0,-1,0,-1,4,-1,0,-1,0` (deteksi tepi).
+- Semua hasil 0? Coba `--balik` (objek gelap di latar putih) atau `--normal` (gambar pucat).
+- Semua hasil 255? Naikkan `--skala`, misal `--skala 10`.
+- `--pratinjau hasil.png` menyimpan gambar perbandingan asli | 8x8 | ReLU | hasil 3x3.
+- `--simpan nama_saya` menulis `tb/vectors/nama_saya_in.txt` dan `_res.txt`, jadi lain kali cukup `--case nama_saya`.
+
+Contoh yang sudah dicek cocok dengan `demo/contoh/anak_ayam_hasil.txt`:
+
+```
+py python/de1_test.py --image demo/contoh/anak_ayam.png --kernel="-1,-1,-1,-1,8,-1,-1,-1,-1" --skala 4 --normal --balik --dry-run
+```
+
+Hasilnya 139 032 011 090 119 029 167 038 135 (HEX2..0 untuk indeks 0..8).
