@@ -46,8 +46,9 @@ done
 if [ $QUICK = 0 ]; then
   echo "== Top level: tampilan 9 hasil (NEXT) + RESET lalu kasus kedua"
   jalan top_display_reset tb_top_module -gVDIR="$ROOT/tb/vectors" -gNAME=small11 -gNAME2=identity -gCHECK_ALL_DISP=true
-  echo "== Wrapper board DE1 (HEX0-3 statis, LEDG aktif tinggi, KEY0 RESET, KEY1 NEXT)"
+  echo "== Wrapper board DE1 (UART 57600 default + 115200, HEX0-3 statis, LEDG aktif tinggi, KEY0 RESET, KEY1 NEXT)"
   jalan de1_top_example tb_de1_top -gVDIR="$ROOT/tb/vectors" -gNAME=example
+  jalan de1_top_115200 tb_de1_top -gVDIR="$ROOT/tb/vectors" -gNAME=identity -gBAUD=115200
   echo "== Demo DE1 tanpa UART (gambar tertanam src/demo_image_pkg.vhd, loader internal)"
   jalan de1_top_demo tb_de1_top_demo -gRES_FILE="$ROOT/demo/hasil_diharapkan.txt"
 fi
