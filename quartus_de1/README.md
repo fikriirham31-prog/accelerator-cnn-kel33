@@ -149,5 +149,5 @@ Catatan:
 - Kalau muncul `PermissionError(13, 'A device attached to the system is not functioning.', None, 31)`:
   kabel USB-RS232 gak sanggup di baud itu. Pakai 57600 (default), jangan `--baud 115200`.
 - Kalau gak ada respon sama sekali: cek nomor COM, kabel (null-modem), switch RUN, dan program ulang `.sof`.
-- Vektor lain yang tersedia: `identity`, `mixed`, `seed1`, `seed2`, `seed3`, `max_pos`, `max_neg`, dll (lihat `tb/vectors/`).
+- Vektor lain yang tersedia: `anak_ayam` (gambar PNG demo/contoh/anak_ayam.png, hasil 139 032 011 090 119 029 167 038 135), `identity`, `mixed`, `seed1`, `seed2`, `seed3`, `max_pos`, `max_neg`, dll (lihat `tb/vectors/`).
   Sebelum ganti vektor, tekan **KEY0 (RESET)** dulu.

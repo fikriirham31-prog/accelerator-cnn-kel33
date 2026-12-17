@@ -72,7 +72,7 @@ def main():
 
     print()
     print("Yang harus terlihat di board:")
-    print("  LEDG0 (RX)   : NYALA TETAP (73 byte cuma ~6 ms, kedipnya gak sempat kelihatan)")
+    print("  LEDG0 (RX)   : NYALA TETAP (73 byte cuma ~13 ms di 57600, kedipnya gak sempat kelihatan)")
     print("  LEDG1 (DONE) : NYALA")
     print()
     print("  Tekan KEY1   HEX3 HEX2 HEX1 HEX0")
