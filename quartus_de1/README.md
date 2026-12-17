@@ -10,7 +10,11 @@ Project `quartus/` yang lama tetap dipakai buat RTL Viewer / gambar laporan, jan
 | `cnn_accel_de1.qpf` | File project, ini yang dibuka |
 | `cnn_accel_de1.qsf` | Device EP2C20F484C7, top-level `de1_top`, 14 file VHDL, 53 pin |
 | `cnn_accel_de1.sdc` | Clock 50 MHz + false path untuk tombol/LED/UART |
-| `../src/de1_top.vhd` | Wrapper board. `top_module` dan 12 modul lain **tidak diubah** |
+| `../src/de1_top.vhd` | Wrapper board. `top_module` dan 12 modul lain **tidak diubah**. Baud UART diatur di sini (`BAUD_RATE`, default **57600**) |
+
+> **Baud rate sekarang 57600** (dulu 115200). Kabel USB-RS232 CH340 yang kami pakai gagal dibuka di 115200
+> (`PermissionError ... WinError 31`), tapi lancar di 57600. Kalau board masih berisi `.sof` lama (115200),
+> **compile ulang dan program ulang** dulu (bagian 2 dan 3), atau sementara pakai `--baud 115200`.
 
 ## Pemetaan I/O di board
 
@@ -36,8 +40,8 @@ Sumber pin dan polaritas: *DE1 User Manual v1.0.17* (Terasic), Tabel 4.2 KEY, 4.
 - KEY DE1 aktif rendah, sama dengan `rst_btn`/`next_btn`, jadi langsung disambung.
 - Segmen HEX DE1 aktif rendah dengan urutan bit 0 = a ... bit 6 = g, sama dengan LUT `display_unit`.
 
-Simulasi wrapper ada di `tb/tb_de1_top.vhd` (ikut `tb/run_all.sh`): kirim vektor `example` lewat UART_RXD,
-cek LEDG0/LEDG1, cek HEX statis untuk kesembilan hasil pakai KEY1, lalu KEY0 reset. **LULUS**.
+Simulasi wrapper ada di `tb/tb_de1_top.vhd` (ikut `tb/run_all.sh`): kirim vektor `example` lewat UART_RXD
+di **57600 bps** (dan `identity` di 115200 untuk cek generic), cek LEDG0/LEDG1, cek HEX statis untuk kesembilan hasil pakai KEY1, lalu KEY0 reset. **LULUS**.
 
 ---
 
@@ -86,7 +90,26 @@ Setelah diprogram: HEX3..HEX0 menampilkan `0000`, LEDG0 dan LEDG1 mati.
   Colok ke DB9 DE1, cek nomor COM di Device Manager > *Ports (COM & LPT)*.
 - Kalau LEDG0 gak nyala sama sekali setelah kirim data, kemungkinan kabelnya butuh **null-modem** (TX-RX disilang)
   atau sebaliknya. Coba tambah/lepas adapter null-modem.
-- Setting: **115200 bps, 8 data bit, no parity, 1 stop bit (8N1)**, tanpa flow control.
+- Setting: **57600 bps, 8 data bit, no parity, 1 stop bit (8N1)**, tanpa flow control.
+
+### Ganti baud rate (kalau perlu)
+
+Buka `src/de1_top.vhd`, cari baris ini di bagian `generic`:
+
+```vhdl
+BAUD_RATE   : integer := 57600       -- Pilihan: 9600, 57600, 115200 (harus sama dengan PC)
+```
+
+Ganti angkanya (misal `9600` atau `115200`), simpan, lalu **compile ulang dan program ulang** (bagian 2 dan 3).
+Pembagi clock dihitung otomatis dari clock 50 MHz:
+
+| BAUD_RATE | Siklus clock per bit | Galat |
+|---|---|---|
+| 9600 | 5208 | 0,01% |
+| 57600 (default) | 868 | 0,01% |
+| 115200 | 434 | 0,01% |
+
+Angka `--baud` di script Python **harus sama** dengan `BAUD_RATE` yang di-compile.
 
 ## 5. Checklist tes di board
 
@@ -94,7 +117,8 @@ Install `pyserial` dulu: `pip install pyserial`. Dari folder repo:
 
 ```
 python python/de1_test.py --list                 # cari nama port, misal COM5
-python python/de1_test.py --port COM5            # kirim vektor 'example'
+python python/de1_test.py --port COM5            # kirim vektor 'example' di 57600 (default)
+python python/de1_test.py --port COM5 --baud 57600   # sama, baud ditulis jelas
 ```
 
 Script ngirim 73 byte (9 kernel + 64 piksel) dari `tb/vectors/example_in.txt` lalu nampilin tabel yang harus muncul.
@@ -119,9 +143,11 @@ Untuk vektor `example` (kernel `[0,0,2,0,-1,0,2,-1,0]`):
 | Setelah RESET, kirim `--case identity`: hasil sesuai tabel script | | | ☐ |
 
 Catatan:
-- Kirim 73 byte cuma ~6 ms, jadi kedip LEDG0 (100 ms) gak sempat kelihatan, langsung nyala tetap.
+- Kirim 73 byte cuma ~13 ms (di 57600), jadi kedip LEDG0 (100 ms) gak sempat kelihatan, langsung nyala tetap.
   Kedipnya kelihatan kalau data datang pelan/sebagian (misal kirim manual byte per byte dari terminal).
 - Kalau DONE nyala tapi angka salah: cek urutan byte (kernel dulu, baru piksel) dan baud rate.
+- Kalau muncul `PermissionError(13, 'A device attached to the system is not functioning.', None, 31)`:
+  kabel USB-RS232 gak sanggup di baud itu. Pakai 57600 (default), jangan `--baud 115200`.
 - Kalau gak ada respon sama sekali: cek nomor COM, kabel (null-modem), switch RUN, dan program ulang `.sof`.
 - Vektor lain yang tersedia: `identity`, `mixed`, `seed1`, `seed2`, `seed3`, `max_pos`, `max_neg`, dll (lihat `tb/vectors/`).
   Sebelum ganti vektor, tekan **KEY0 (RESET)** dulu.

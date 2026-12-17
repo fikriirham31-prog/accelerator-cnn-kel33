@@ -19,13 +19,19 @@
 --               LEDG0 = LED RX (kedip saat menerima, nyala tetap saat 73 byte lengkap)
 --               LEDG1 = LED DONE
 --               UART_RXD = data dari PC (RS-232 DB9), UART_TXD tidak dipakai (idle '1')
+--             Baud rate UART dipilih lewat generic BAUD_RATE (default 57600 bps,
+--             karena kabel USB-RS232 CH340 yang dipakai gagal dibuka di 115200).
+--             Pembagi clock dihitung otomatis: CLKS_PER_BIT = CLK_FREQ_HZ / BAUD_RATE
+--             (dibulatkan). 57600 -> 868 siklus/bit, 115200 -> 434, 9600 -> 5208.
+--             Untuk ganti baud: ubah angka default BAUD_RATE di bawah, compile ulang.
 -- =============================================================================
 library ieee;
 use ieee.std_logic_1164.all;
 
 entity de1_top is
   generic (
-    CLKS_PER_BIT : integer := 434   -- 50 MHz / 115200 bps
+    CLK_FREQ_HZ : integer := 50000000;   -- Clock board DE1 (CLOCK_50)
+    BAUD_RATE   : integer := 57600       -- Pilihan: 9600, 57600, 115200 (harus sama dengan PC)
   );
   port (
     CLOCK_50 : in  std_logic;
@@ -42,6 +48,10 @@ entity de1_top is
 end entity;
 
 architecture rtl of de1_top is
+  -- Pembagi baud, dibulatkan ke bilangan bulat terdekat.
+  -- 50 MHz / 57600 = 868,06 -> 868 (galat 0,007%, jauh di bawah toleransi UART ~2%)
+  constant CLKS_PER_BIT : integer := (CLK_FREQ_HZ + BAUD_RATE / 2) / BAUD_RATE;
+
   signal an       : std_logic_vector(3 downto 0);
   signal seg      : std_logic_vector(6 downto 0);
   signal led_rx_n : std_logic;   -- Aktif rendah dari display_unit

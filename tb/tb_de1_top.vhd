@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Testbench : tb_de1_top
 -- Menguji   : wrapper board DE1 (de1_top) end-to-end lewat UART_RXD.
---   1. Kirim 73 byte <NAME>_in.txt lewat UART 8N1 (CLKS_PER_BIT = CPB).
+--   1. Kirim 73 byte <NAME>_in.txt lewat UART 8N1 (BAUD bps, CPB = 50 MHz / BAUD siklus per bit).
 --   2. Tunggu LEDG1 (DONE) = '1', cek LEDG0 (RX) = '1' (aktif tinggi di DE1).
 --   3. Cek HEX3..HEX0 statis (tanpa multiplex): HEX3 = indeks, HEX2..0 = nilai.
 --      Pola dibaca beberapa kali dalam satu periode scan, harus tetap sama.
@@ -19,12 +19,13 @@ entity tb_de1_top is
   generic (
     VDIR : string  := "tb/vectors";
     NAME : string  := "example";
-    CPB  : integer := 434
+    BAUD : integer := 57600              -- Harus sama dengan BAUD_RATE yang diuji di de1_top
   );
 end entity;
 
 architecture sim of tb_de1_top is
   constant T_CLK : time := 20 ns;
+  constant CPB   : integer := (50000000 + BAUD / 2) / BAUD;   -- 57600 -> 868 siklus/bit
   constant DB    : integer := 1000000;   -- DB_CYCLES display_unit (20 ms)
   constant SCAN  : integer := 12500;     -- SCAN_DIV display_unit
 
@@ -59,7 +60,7 @@ begin
   clk <= not clk after T_CLK / 2 when not done;
 
   dut : entity work.de1_top
-    generic map (CLKS_PER_BIT => CPB)
+    generic map (CLK_FREQ_HZ => 50000000, BAUD_RATE => BAUD)
     port map (CLOCK_50 => clk, KEY => key, LEDG => ledg, LEDR => ledr,
               HEX0 => h0, HEX1 => h1, HEX2 => h2, HEX3 => h3,
               UART_RXD => rx, UART_TXD => txd);

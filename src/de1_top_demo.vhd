@@ -76,8 +76,12 @@ architecture rtl of de1_top_demo is
 begin
 
   -- Inti + wrapper board asli, tanpa perubahan. UART_RXD diganti jalur internal.
+  -- de1_top menerima baud rate (bukan CLKS_PER_BIT), jadi dikonversi balik:
+  -- 434 siklus/bit -> 115207 bps -> de1_top menghitung lagi 434. Pengirim dan
+  -- penerima internal selalu memakai pembagi yang sama.
   U_DE1 : entity work.de1_top
-    generic map (CLKS_PER_BIT => CLKS_PER_BIT)
+    generic map (CLK_FREQ_HZ => 50000000,
+                 BAUD_RATE   => (50000000 + CLKS_PER_BIT / 2) / CLKS_PER_BIT)
     port map (
       CLOCK_50 => CLOCK_50,
       KEY      => KEY,

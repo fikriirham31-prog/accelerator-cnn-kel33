@@ -12,13 +12,16 @@ dan hasil yang diharapkan dari tb/vectors/<case>_res.txt (dibuat golden_model.py
 sama dengan yang dipakai testbench simulasi).
 
 Butuh: pip install pyserial
-Setting UART: 115200 bps, 8 data bit, tanpa parity, 1 stop bit (8N1).
+Setting UART: 57600 bps, 8 data bit, tanpa parity, 1 stop bit (8N1).
+Baud 57600 dipakai karena kabel USB-RS232 CH340 gagal dibuka di 115200
+(WinError 31). Nilai ini HARUS sama dengan BAUD_RATE di src/de1_top.vhd.
+Kalau board diprogram dengan .sof lama (115200), pakai --baud 115200.
 """
 import argparse
 import os
 import time
 
-BAUD = 115200
+BAUD = 57600   # Sama dengan BAUD_RATE default di src/de1_top.vhd
 VDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tb", "vectors")
 
 
@@ -31,7 +34,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", help="contoh: COM5 (Windows) atau /dev/ttyUSB0 (Linux)")
     ap.add_argument("--case", default="example", help="nama vektor di tb/vectors (default: example)")
-    ap.add_argument("--baud", type=int, default=BAUD)
+    ap.add_argument("--baud", type=int, default=BAUD,
+                    help=f"baud rate, harus sama dengan BAUD_RATE di de1_top.vhd (default: {BAUD})")
     ap.add_argument("--list", action="store_true", help="tampilkan daftar port serial")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
