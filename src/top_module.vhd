@@ -1,9 +1,9 @@
 -- =============================================================================
 -- Modul     : top_module
--- Pemilik   : Anggota C (integrator)
+-- Pemilik   : Irham Fikri (integrator)
 -- Deskripsi : Menghubungkan seluruh blok datapath dan FSM global.
 --             Seluruh instansiasi di bawah mengikuti kontrak port Bab II.
--- Status    : Kerangka koneksi siap, tergantung isi modul lain.
+-- Status    : SELESAI - lolos simulasi top level (lihat Tabel 3.1)
 -- =============================================================================
 library ieee;
 use ieee.std_logic_1164.all;

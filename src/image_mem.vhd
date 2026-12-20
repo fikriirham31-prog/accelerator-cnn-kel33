@@ -1,10 +1,10 @@
 -- =============================================================================
 -- Modul     : image_mem
--- Pemilik   : Anggota A
+-- Pemilik   : Nicholas Hutapea
 -- Deskripsi : Memori citra 64 x 8 bit tanpa tanda, baca sinkron (data muncul 1 siklus setelah alamat). Counter tulis img_cnt (0-63).
 -- Kontrak   : Tabel 2.6 (Bab II). Jangan ubah nama, lebar, atau tipe port
 --             tanpa kesepakatan seluruh anggota.
--- Status    : SELESAI (belum dikompilasi/simulasi)
+-- Status    : SELESAI - lolos simulasi (lihat Tabel 3.1)
 -- =============================================================================
 library ieee;
 use ieee.std_logic_1164.all;

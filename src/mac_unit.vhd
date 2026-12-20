@@ -1,10 +1,10 @@
 -- =============================================================================
 -- Modul     : mac_unit
--- Pemilik   : Anggota A
+-- Pemilik   : Nicholas Hutapea
 -- Deskripsi : 1 pengali + 1 akumulator 20 bit bertanda. Piksel u8 diperluas ke 9 bit bertanda, hasil kali 17 bit, sign-extend ke 20 bit. acc_clr diprioritaskan atas acc_en.
 -- Kontrak   : Tabel 2.8 (Bab II). Jangan ubah nama, lebar, atau tipe port
 --             tanpa kesepakatan seluruh anggota.
--- Status    : SELESAI (belum dikompilasi/simulasi)
+-- Status    : SELESAI - lolos simulasi (lihat Tabel 3.1)
 -- =============================================================================
 library ieee;
 use ieee.std_logic_1164.all;

@@ -1,10 +1,10 @@
 -- =============================================================================
 -- Modul     : addr_gen_pool
--- Pemilik   : Anggota B
+-- Pemilik   : Alexander Abie
 -- Deskripsi : Counter pool_p, pool_q (0-2) dan pool_cnt (0-5). fm_raddr = (2p+di)*6 + (2q+dj). res_waddr = 3p + q.
 -- Kontrak   : Tabel 2.11 (Bab II). Jangan ubah nama, lebar, atau tipe port
 --             tanpa kesepakatan seluruh anggota.
--- Status    : SELESAI (belum dikompilasi/simulasi)
+-- Status    : SELESAI - lolos simulasi (lihat Tabel 3.1)
 -- Jadwal    : 6 siklus per blok 2x2 (fm_mem baca sinkron):
 --             c=0     : pool_clr, alamat elemen (0,0)
 --             c=1..4  : data tiba, pool_en (alamat elemen berikutnya c<=3)

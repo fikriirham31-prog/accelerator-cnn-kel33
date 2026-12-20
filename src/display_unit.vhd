@@ -1,10 +1,10 @@
 -- =============================================================================
 -- Modul     : display_unit
--- Pemilik   : Anggota B
+-- Pemilik   : Alexander Abie
 -- Deskripsi : Debounce 20 ms (1.000.000 siklus), edge detector NEXT, register idx 0-8, pemecah digit, scanner ~1 kHz, LUT seven segment aktif rendah, logika LED RX.
 -- Kontrak   : Tabel 2.14 (Bab II). Jangan ubah nama, lebar, atau tipe port
 --             tanpa kesepakatan seluruh anggota.
--- Status    : SELESAI (belum dikompilasi/simulasi)
+-- Status    : SELESAI - lolos simulasi (lihat Tabel 3.1)
 -- Catatan   : - Ditambah generic DB_CYCLES (default 1.000.000 = 20 ms) HANYA
 --               agar testbench bisa memakai nilai kecil. Port tidak berubah.
 --             - Format tampilan: [idx][ratusan][puluhan][satuan], sama dengan

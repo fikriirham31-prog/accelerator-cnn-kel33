@@ -1,10 +1,10 @@
 -- =============================================================================
 -- Modul     : result_mem
--- Pemilik   : Anggota B
+-- Pemilik   : Alexander Abie
 -- Deskripsi : Memori hasil 9 x 8 bit (peta fitur akhir 3x3).
 -- Kontrak   : Tabel 2.13 (Bab II). Jangan ubah nama, lebar, atau tipe port
 --             tanpa kesepakatan seluruh anggota.
--- Status    : SELESAI (belum dikompilasi/simulasi)
+-- Status    : SELESAI - lolos simulasi (lihat Tabel 3.1)
 -- Catatan   : Baca KOMBINASIONAL (res_val langsung mengikuti idx) karena
 --             hanya dipakai untuk tampilan. Tidak ada reset, jadi isi lama
 --             bertahan sampai ditimpa proses berikutnya.

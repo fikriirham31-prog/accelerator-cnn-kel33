@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Modul     : kernel_reg
--- Pemilik   : Nichu
+-- Pemilik   : Nicholas Hutapea
 -- Deskripsi : Register file 9 x 8 bit bertanda. Counter tulis k_cnt (0-8),
 --             flag k_full saat 9 byte terisi. Baca sinkron (data muncul
 --             1 siklus setelah alamat).

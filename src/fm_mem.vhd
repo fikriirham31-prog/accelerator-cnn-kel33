@@ -1,10 +1,10 @@
 -- =============================================================================
 -- Modul     : fm_mem
--- Pemilik   : Anggota B
+-- Pemilik   : Alexander Abie
 -- Deskripsi : Memori peta fitur 36 x 8 bit.
 -- Kontrak   : Tabel 2.10 (Bab II). Jangan ubah nama, lebar, atau tipe port
 --             tanpa kesepakatan seluruh anggota.
--- Status    : SELESAI (belum dikompilasi/simulasi)
+-- Status    : SELESAI - lolos simulasi (lihat Tabel 3.1)
 -- Catatan   : Baca SINKRON (fm_rdata muncul 1 siklus setelah fm_raddr),
 --             sama seperti kernel_reg dan image_mem. Jadwal POOL bergantung
 --             pada latensi ini.

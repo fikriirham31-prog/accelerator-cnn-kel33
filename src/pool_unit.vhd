@@ -1,10 +1,10 @@
 -- =============================================================================
 -- Modul     : pool_unit
--- Pemilik   : Anggota B
+-- Pemilik   : Alexander Abie
 -- Deskripsi : Register maksimum 8 bit + komparator. pool_clr -> 0, pool_en -> bandingkan dan perbarui.
 -- Kontrak   : Tabel 2.12 (Bab II). Jangan ubah nama, lebar, atau tipe port
 --             tanpa kesepakatan seluruh anggota.
--- Status    : SELESAI (belum dikompilasi/simulasi)
+-- Status    : SELESAI - lolos simulasi (lihat Tabel 3.1)
 -- =============================================================================
 library ieee;
 use ieee.std_logic_1164.all;

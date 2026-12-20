@@ -1,10 +1,10 @@
 -- =============================================================================
 -- Modul     : fsm_global
--- Pemilik   : Anggota C
+-- Pemilik   : Irham Fikri
 -- Deskripsi : FSM Moore 6 state: IDLE, LOAD_KERNEL, LOAD_IMAGE, CONV, POOL, DONE. Jadwal CONV 11 siklus/posisi (Tabel 2.17), POOL 6 siklus/blok (Tabel 2.18). RESET (rst=0) -> IDLE dari state mana pun.
 -- Kontrak   : Tabel 2.3, 2.15-2.18 (Bab II). Jangan ubah nama, lebar, atau tipe port
 --             tanpa kesepakatan seluruh anggota.
--- Status    : SELESAI (belum dikompilasi/simulasi)
+-- Status    : SELESAI - lolos simulasi (lihat Tabel 3.1)
 -- Catatan   : - Transisi state hanya bergantung state + flag status.
 --             - k_we / img_we = (state LOAD_*) AND rx_ready, karena register
 --               tujuan menulis setiap k_we/img_we = '1' (tidak punya qualifier
