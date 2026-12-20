@@ -1,10 +1,10 @@
 -- =============================================================================
 -- Modul     : addr_gen_conv
--- Pemilik   : Anggota A
+-- Pemilik   : Nicholas Hutapea
 -- Deskripsi : Counter out_r, out_c (0-5) dan mac_cnt (0-10). pix_addr = out_r*8 + out_c + offset(m), offset = 0,1,2,8,9,10,16,17,18 (LUT). fm_waddr = out_r*6 + out_c.
 -- Kontrak   : Tabel 2.7 (Bab II). Jangan ubah nama, lebar, atau tipe port
 --             tanpa kesepakatan seluruh anggota.
--- Status    : SELESAI (belum dikompilasi/simulasi)
+-- Status    : SELESAI - lolos simulasi (lihat Tabel 3.1)
 -- Jadwal    : 11 siklus per posisi (karena memori baca sinkron):
 --             m=0     : acc_clr, alamat bobot/piksel ke-0 diberikan
 --             m=1..9  : data ke-(m-1) tiba, acc_en (alamat ke-m diberikan, m<=8)

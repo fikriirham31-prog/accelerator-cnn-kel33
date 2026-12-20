@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Testbench : tb_top_module
--- Pemilik   : C (testbench top level)
+-- Pemilik   : Irham Fikri (testbench top level)
 -- Menguji   : top_module end-to-end lewat UART, dibandingkan dengan golden_model.py
 --
 -- Alur uji:

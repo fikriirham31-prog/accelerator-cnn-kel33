@@ -1,10 +1,10 @@
 -- =============================================================================
 -- Modul     : relu_sat
--- Pemilik   : Anggota A
+-- Pemilik   : Nicholas Hutapea
 -- Deskripsi : Kombinasional: acc(19)=1 -> 0; acc(18 downto 8) /= 0 -> 255; selain itu acc(7 downto 0).
 -- Kontrak   : Tabel 2.9 (Bab II). Jangan ubah nama, lebar, atau tipe port
 --             tanpa kesepakatan seluruh anggota.
--- Status    : SELESAI (belum dikompilasi/simulasi)
+-- Status    : SELESAI - lolos simulasi (lihat Tabel 3.1)
 -- =============================================================================
 library ieee;
 use ieee.std_logic_1164.all;

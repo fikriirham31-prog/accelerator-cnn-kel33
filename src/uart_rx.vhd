@@ -1,10 +1,10 @@
 -- =============================================================================
 -- Modul     : uart_rx
--- Pemilik   : Anggota A
--- Deskripsi : UART receiver 8N1 115200 bps: sync double FF, FSM lokal IDLE/START/DATA/STOP, sampling di tengah bit.
+-- Pemilik   : Nicholas Hutapea
+-- Deskripsi : UART receiver 8N1 (CLKS_PER_BIT: 434 = 115200 bps simulasi, 868 = 57600 bps board DE1): sync double FF, FSM lokal IDLE/START/DATA/STOP, sampling di tengah bit.
 -- Kontrak   : Tabel 2.4 (Bab II). Jangan ubah nama, lebar, atau tipe port
 --             tanpa kesepakatan seluruh anggota.
--- Status    : SELESAI (belum dikompilasi/simulasi)
+-- Status    : SELESAI - lolos simulasi (lihat Tabel 3.1)
 -- =============================================================================
 library ieee;
 use ieee.std_logic_1164.all;

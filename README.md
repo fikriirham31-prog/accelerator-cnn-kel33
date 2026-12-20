@@ -1,15 +1,15 @@
 # Akselerator Konvolusi 2D + ReLU + Max Pooling di FPGA (Kelompok 33)
 
 Tugas besar EL2002 Sistem Digital, Teknik Elektro, STEI ITB.
-Satu lapisan CNN kecil: citra 8x8 (8-bit) -> konvolusi 3x3 -> ReLU + saturasi 0..255 -> max pooling 2x2 -> peta fitur 3x3, ditampilkan di seven segment. Data dikirim dari PC lewat UART (8N1, 73 byte: 9 kernel + 64 piksel). Di board DE1 (`de1_top`) baud default **57600** (generic `BAUD_RATE`, bisa diganti), di `top_module` 115200. Target: FPGA Altera Cyclone IV, clock 50 MHz.
+Satu lapisan CNN kecil: citra 8x8 (8-bit) -> konvolusi 3x3 -> ReLU + saturasi 0..255 -> max pooling 2x2 -> peta fitur 3x3, ditampilkan di seven segment. Data dikirim dari PC lewat UART (8N1, 73 byte: 9 kernel + 64 piksel). Di board DE1 (`de1_top`) baud default **57600** (generic `BAUD_RATE`, bisa diganti), di `top_module` 115200. Target awal: Altera Cyclone IV; implementasi akhir di board DE1 (Cyclone II EP2C20F484C7), clock 50 MHz.
 
 ## Anggota
 
 | NIM | Nama | Kode |
 |---|---|---|
-| 13225085 | Nicholas A. H. Hutapea | (isi A/B/C) |
-| 13225091 | Irham Fikri | (isi A/B/C) |
-| 13225097 | Alexander Abie Kuntara | (isi A/B/C) |
+| 13225085 | Nicholas A. H. Hutapea | A |
+| 13225091 | Irham Fikri | C |
+| 13225097 | Alexander Abie Kuntara | B |
 
 ## Struktur folder
 
