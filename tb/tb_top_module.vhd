@@ -47,6 +47,7 @@ architecture sim of tb_top_module is
   signal led_rx, led_done : std_logic;
   signal an  : std_logic_vector(3 downto 0);
   signal seg : std_logic_vector(6 downto 0);
+  signal tx  : std_logic;                       -- UART TX dari FPGA (9 hasil)
   signal done : boolean := false;
 
   -- Perekam penulisan memori (diisi proses monitor)
@@ -57,6 +58,8 @@ architecture sim of tb_top_module is
   signal res_cnt  : int_arr(0 to 8)  := (others => 0);
   signal mem_wr_in_done : integer := 0;        -- Tulis k/img saat DONE (harus 0)
   signal clr_mon  : boolean := false;          -- Bersihkan perekam (sebelum kasus kedua)
+  signal tx_got   : int_arr(0 to 15) := (others => -1);  -- Byte yang dikirim balik lewat tx_serial
+  signal tx_n     : integer := 0;
 
   -- Ubah pola seven segment (aktif rendah, gfedcba) ke digit; -1 jika tidak valid
   function seg2dig(s : std_logic_vector(6 downto 0)) return integer is
@@ -81,7 +84,30 @@ begin
   dut : entity work.top_module
     generic map (CLKS_PER_BIT => CPB)
     port map (clk_50mhz => clk, rst_btn => rst_btn, next_btn => next_btn, rx_serial => rx,
-              led_rx => led_rx, led_done => led_done, an => an, seg => seg);
+              led_rx => led_rx, led_done => led_done, an => an, seg => seg, tx_serial => tx);
+
+  -- Dekoder UART TX (sisi PC): sampling di tengah bit, simpan tiap byte yang diterima
+  tx_mon : process
+    variable v : std_logic_vector(7 downto 0);
+  begin
+    wait until tx = '0' or clr_mon or done;
+    if done then wait; end if;
+    if clr_mon then
+      tx_got <= (others => -1); tx_n <= 0;
+      wait until not clr_mon;
+    else
+      wait for (CPB + CPB / 2) * T_CLK;           -- Tengah bit data 0
+      for i in 0 to 7 loop
+        v(i) := tx; wait for CPB * T_CLK;
+      end loop;
+      if tx /= '1' then
+        report "GAGAL: stop bit tx_serial bukan 1" severity error;
+      end if;
+      if tx_n <= 15 then tx_got(tx_n) <= to_integer(unsigned(v)); end if;
+      tx_n <= tx_n + 1;
+      if tx /= '1' then wait until tx = '1'; end if;
+    end if;
+  end process;
 
   -- Monitor: rekam tiap penulisan fm_mem dan result_mem
   monitor : process
@@ -243,6 +269,26 @@ begin
               integer'image(res_got(i)) & ", harusnya " & integer'image(res_exp(i)));
       end loop;
       check(led_rx = '0', "led_rx harus menyala tetap (aktif rendah) setelah 73 byte");
+
+      -- Hasil yang dikirim balik ke PC lewat tx_serial (result_tx): 9 byte, indeks 0..8
+      for k in 0 to 10 * 10 * CPB loop
+        exit when tx_n >= 9;
+        wait until rising_edge(clk);
+      end loop;
+      wait_clk(2 * CPB);
+      check(tx_n = 9, "tx_serial mengirim " & integer'image(tx_n) & " byte (harus 9)");
+      for i in 0 to 8 loop
+        check(tx_got(i) = res_exp(i), "tx_serial byte " & integer'image(i) & " = " &
+              integer'image(tx_got(i)) & ", harusnya " & integer'image(res_exp(i)));
+      end loop;
+      -- Baris ini dibaca python/uji_dosen.py untuk menampilkan hasil RTL di laptop
+      for i in 0 to 35 loop
+        report "FM_RTL " & integer'image(i) & " " & integer'image(fm_got(i)) severity note;
+      end loop;
+      for i in 0 to 8 loop
+        report "HASIL_RTL " & integer'image(i) & " " & integer'image(res_got(i)) &
+               " TX " & integer'image(tx_got(i)) severity note;
+      end loop;
     end procedure;
 
   begin

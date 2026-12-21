@@ -29,6 +29,7 @@ set_global_assignment -name VHDL_FILE ../src/pool_unit.vhd
 set_global_assignment -name VHDL_FILE ../src/result_mem.vhd
 set_global_assignment -name VHDL_FILE ../src/display_unit.vhd
 set_global_assignment -name VHDL_FILE ../src/fsm_global.vhd
+set_global_assignment -name VHDL_FILE ../src/result_tx.vhd
 set_global_assignment -name VHDL_FILE ../src/top_module.vhd
 set_global_assignment -name VHDL_FILE ../src/de1_top.vhd
 set_global_assignment -name VHDL_FILE ../src/demo_image_pkg.vhd

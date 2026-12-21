@@ -21,7 +21,7 @@
 --             Pemetaan pin sama dengan de1_top (KEY0 = RESET, KEY1 = NEXT,
 --             LEDG0 = RX, LEDG1 = DONE, HEX3 = indeks, HEX2..0 = nilai), plus:
 --               LEDR0 = loader sedang mengirim, LEDR1 = loader selesai (73 byte)
---             UART_RXD dari port DB9 TIDAK dipakai; UART_TXD idle '1'.
+--             UART_RXD dari port DB9 TIDAK dipakai; UART_TXD mengirim 9 hasil ke PC saat DONE.
 --
 --             Hasil yang diharapkan untuk gambar bawaan ("example"):
 --               086 086 075 064 084 111 064 111 097

@@ -72,6 +72,17 @@ Skeleton mengikuti tabel I/O Bab II dengan tiga penyesuaian yang perlu dicatat d
 2. `mac_cnt` dan `pool_cnt` adalah masukan `fsm_global` untuk penjadwalan siklus (dijelaskan di teks FSM, belum di Tabel 2.3).
 3. `kernel_reg` dan `image_mem` tidak punya masukan `clr_all` (sesuai Tabel 2.5 dan 2.6). Counter tulisnya dibersihkan oleh `rst`, yang berasal dari tombol RESET.
 
+## Cek di laptop (untuk dosen/penguji)
+
+| Perintah | Fungsi |
+|---|---|
+| `py python\cek_referensi.py` | Golden model dibandingkan dengan rumus manual, SciPy `signal.correlate2d`, dan PyTorch `conv2d`/`max_pool2d` (jika terinstal) pada semua vektor `tb/vectors`, kernel standar Wikipedia, dan 1000 data acak. |
+| `py python\uji_dosen.py` | Masukkan kernel 3x3 dan citra 8x8 sendiri (atau `--acak`, `--gambar foto.png`). Menampilkan konvolusi 6x6, ReLU, dan hasil 3x3. |
+| `py python\uji_dosen.py --acak --sim modelsim` | Sama, lalu menjalankan testbench top level di ModelSim (`vsim` di PATH) dan menampilkan hasil RTL di laptop (`--sim ghdl` untuk GHDL). |
+| `py python\uji_dosen.py --port COM5` | Kirim ke board DE1 dan baca balik 9 hasil lewat UART TX (tekan KEY0 dulu). |
+
+Hasil di board juga dikirim balik ke PC: modul `src/result_tx.vhd` (di dalam `top_module`) mengintip penulisan `result_mem`, lalu saat DONE mengirim 9 byte hasil (indeks 0..8) lewat `UART_TXD` (8N1, baud sama dengan RX). Jadwal FSM dan modul lain tidak berubah. `python/de1_test.py` juga otomatis membaca balasan ini. Board harus diprogram ulang dengan `quartus_de1` versi ini agar fitur ini aktif.
+
 ## Simulasi
 
 Semua testbench (per modul dan top level vs golden model) bisa dijalankan sekaligus dengan `./tb/run_all.sh` (butuh GHDL dan Python + NumPy). Detail ada di [`tb/README.md`](tb/README.md).

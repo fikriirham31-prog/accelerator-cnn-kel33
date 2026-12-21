@@ -11,7 +11,7 @@ GHDL="ghdl"; STD="--std=08"
 mkdir -p "$BUILD"; cd "$BUILD"; rm -f work-obj08.cf
 
 # Urutan kompilasi: modul tanpa ketergantungan dulu, top_module terakhir
-SRC="relu_sat mac_unit kernel_reg image_mem uart_rx addr_gen_conv fm_mem addr_gen_pool pool_unit result_mem display_unit fsm_global top_module de1_top demo_image_pkg de1_top_demo"
+SRC="relu_sat mac_unit kernel_reg image_mem uart_rx addr_gen_conv fm_mem addr_gen_pool pool_unit result_mem display_unit fsm_global result_tx top_module de1_top demo_image_pkg de1_top_demo"
 UNIT="kernel_reg mac_unit relu_sat pool_unit addr_gen_conv addr_gen_pool uart_rx fsm_global"
 
 for f in $SRC; do $GHDL -a $STD "$ROOT/src/$f.vhd" || { echo "KOMPILASI GAGAL: src/$f.vhd"; exit 1; }; done
