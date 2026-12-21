@@ -18,7 +18,7 @@
 --               HEX3 = indeks hasil (0-8), HEX2/HEX1/HEX0 = ratusan/puluhan/satuan
 --               LEDG0 = LED RX (kedip saat menerima, nyala tetap saat 73 byte lengkap)
 --               LEDG1 = LED DONE
---               UART_RXD = data dari PC (RS-232 DB9), UART_TXD tidak dipakai (idle '1')
+--               UART_RXD = data dari PC (RS-232 DB9), UART_TXD = 9 hasil balik ke PC saat DONE
 --             Baud rate UART dipilih lewat generic BAUD_RATE (default 57600 bps,
 --             karena kabel USB-RS232 CH340 yang dipakai gagal dibuka di 115200).
 --             Pembagi clock dihitung otomatis: CLKS_PER_BIT = CLK_FREQ_HZ / BAUD_RATE
@@ -71,7 +71,8 @@ begin
       led_rx    => led_rx_n,
       led_done  => led_done,
       an        => an,
-      seg       => seg
+      seg       => seg,
+      tx_serial => UART_TXD           -- 9 hasil dikirim balik ke PC saat DONE
     );
 
   -- Demultiplex: simpan pola seg ke digit yang sedang aktif.
@@ -96,5 +97,4 @@ begin
   LEDG(7 downto 2) <= (others => '0');
   LEDR             <= (others => '0');
 
-  UART_TXD <= '1';                    -- Idle, tidak mengirim apa-apa
 end architecture;

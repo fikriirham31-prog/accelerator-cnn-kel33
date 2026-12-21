@@ -4,6 +4,9 @@
 -- Deskripsi : Menghubungkan seluruh blok datapath dan FSM global.
 --             Seluruh instansiasi di bawah mengikuti kontrak port Bab II.
 -- Status    : SELESAI - lolos simulasi top level (lihat Tabel 3.1)
+-- Tambahan  : U_TX (result_tx) mengirim 9 hasil balik ke PC lewat tx_serial saat
+--             DONE, supaya hasil bisa dicek di laptop. Hanya mengintip res_we/
+--             res_waddr/max_val/led_done; jadwal FSM dan modul lain tidak berubah.
 -- =============================================================================
 library ieee;
 use ieee.std_logic_1164.all;
@@ -21,7 +24,8 @@ entity top_module is
     led_rx    : out std_logic;                        -- Indikator penerimaan data
     led_done  : out std_logic;                        -- Indikator proses selesai
     an        : out std_logic_vector(3 downto 0);     -- Pemilih digit (aktif rendah)
-    seg       : out std_logic_vector(6 downto 0)      -- Segmen a-g (aktif rendah)
+    seg       : out std_logic_vector(6 downto 0);     -- Segmen a-g (aktif rendah)
+    tx_serial : out std_logic                         -- UART TX ke PC: 9 hasil setelah DONE
   );
 end entity;
 
@@ -70,6 +74,7 @@ architecture rtl of top_module is
 
   -- Kontrol umum
   signal clr_all   : std_logic;
+  signal done_i    : std_logic;   -- led_done internal (juga memicu result_tx)
 begin
 
   U_UART : entity work.uart_rx
@@ -125,6 +130,13 @@ begin
               mac_cnt => mac_cnt, pool_cnt => pool_cnt, clr_all => clr_all,
               k_we => k_we, img_we => img_we, acc_clr => acc_clr, acc_en => acc_en,
               fm_we => fm_we, pool_clr => pool_clr, pool_en => pool_en, res_we => res_we,
-              conv_run => conv_run, pool_run => pool_run, led_done => led_done);
+              conv_run => conv_run, pool_run => pool_run, led_done => done_i);
+
+  led_done <= done_i;
+
+  U_TX : entity work.result_tx
+    generic map (CLKS_PER_BIT => CLKS_PER_BIT)
+    port map (clk => clk_50mhz, rst => sys_rst, res_we => res_we, res_waddr => res_waddr,
+              max_val => max_val, done => done_i, tx_serial => tx_serial);
 
 end architecture;

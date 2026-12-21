@@ -10,7 +10,7 @@ vmap work work
 
 # Modul desain: tanpa ketergantungan dulu, top_module terakhir
 foreach f {relu_sat mac_unit kernel_reg image_mem uart_rx addr_gen_conv fm_mem \
-           addr_gen_pool pool_unit result_mem display_unit fsm_global top_module} {
+           addr_gen_pool pool_unit result_mem display_unit fsm_global result_tx top_module} {
   vcom -2008 -work work src/$f.vhd
 }
 

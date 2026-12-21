@@ -20,6 +20,9 @@ Gambar baru sendiri (PNG/JPG apa saja, butuh Pillow):
     Prosesnya sama dengan python/make_demo_image.py --png, dan hasil yang diharapkan
     dihitung dengan golden model yang sama (konvolusi 3x3 -> ReLU+saturasi -> max pool 2x2).
 
+Board yang diprogram dengan result_tx mengirim 9 hasil balik ke PC; skrip ini
+membacanya dan menampilkan tabel Golden vs Board (COCOK/BEDA).
+
 Vektor diambil dari tb/vectors/<case>_in.txt (73 byte: 9 kernel + 64 piksel)
 dan hasil yang diharapkan dari tb/vectors/<case>_res.txt (dibuat golden_model.py,
 sama dengan yang dipakai testbench simulasi).
@@ -91,6 +94,24 @@ def dari_gambar(a):
     return data, res
 
 
+def tampil_balikan(balik, res):
+    """Bandingkan 9 byte yang dikirim balik board dengan golden model."""
+    print()
+    if not balik:
+        print("Tidak ada balasan dari board (bitstream lama tanpa result_tx, kabel TX tidak")
+        print("tersambung, atau board belum di-RESET sehingga data diabaikan). Cek di HEX.")
+        return
+    print("Hasil yang DIKIRIM BALIK board lewat UART (dibaca di laptop):")
+    print("  Indeks  Golden  Board  Status")
+    cocok = 0
+    for i, e in enumerate(res):
+        b = balik[i] if i < len(balik) else None
+        ok = b == e
+        cocok += ok
+        print(f"    {i}      {e:3d}    {'---' if b is None else f'{b:3d}'}   {'COCOK' if ok else 'BEDA'}")
+    print(f"  {cocok}/9 cocok" + ("  -> BENAR (error 0)" if cocok == 9 else ""))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", help="contoh: COM5 (Windows) atau /dev/ttyUSB0 (Linux)")
@@ -138,11 +159,14 @@ def main():
         if not a.port:
             raise SystemExit("Isi --port (lihat --list), atau pakai --dry-run.")
         import serial  # pyserial
-        with serial.Serial(a.port, a.baud, bytesize=8, parity="N", stopbits=1, timeout=1) as s:
+        with serial.Serial(a.port, a.baud, bytesize=8, parity="N", stopbits=1, timeout=2) as s:
+            s.reset_input_buffer()
             s.write(bytes(data))
             s.flush()
-            time.sleep(0.05)
-        print(f"Terkirim 73 byte ke {a.port} @ {a.baud} 8N1.")
+            print(f"Terkirim 73 byte ke {a.port} @ {a.baud} 8N1.")
+            # Board (bitstream dengan result_tx) mengirim balik 9 hasil lewat UART_TXD saat DONE
+            balik = list(s.read(9))
+        tampil_balikan(balik, res)
     else:
         print("Dry run: tidak ada yang dikirim.")
 
