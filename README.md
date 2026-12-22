@@ -83,6 +83,10 @@ Skeleton mengikuti tabel I/O Bab II dengan tiga penyesuaian yang perlu dicatat d
 
 Hasil di board juga dikirim balik ke PC: modul `src/result_tx.vhd` (di dalam `top_module`) mengintip penulisan `result_mem`, lalu saat DONE mengirim 9 byte hasil (indeks 0..8) lewat `UART_TXD` (8N1, baud sama dengan RX). Jadwal FSM dan modul lain tidak berubah. `python/de1_test.py` juga otomatis membaca balasan ini. Board harus diprogram ulang dengan `quartus_de1` versi ini agar fitur ini aktif.
 
+## Paket verifikasi untuk dosen
+
+Folder [`verifikasi/`](verifikasi/README.md): aplikasi jendela `uji_fpga.py` (input di laptop, kirim ke FPGA, hasil balik dibandingkan otomatis), 118 test vector dari sumber publik (d2l.ai, Wikipedia, dataset UCI) dengan output acuan yang dicek silang 3 cara, testbench `tb/tb_verifikasi.vhd` yang menjalankan semua test vector di RTL lengkap, dan skrip ModelSim untuk semua modul.
+
 ## Simulasi
 
 Semua testbench (per modul dan top level vs golden model) bisa dijalankan sekaligus dengan `./tb/run_all.sh` (butuh GHDL dan Python + NumPy). Detail ada di [`tb/README.md`](tb/README.md).
